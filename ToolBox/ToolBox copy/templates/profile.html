@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="container mt-5">
+
+<!-- User Info Card -->
+<div class="card mb-4 shadow-lg p-3 border-0 rounded-4">
+    <div class="card-body d-flex flex-column flex-md-row align-items-center">
+        <div class="me-md-4 text-center mb-3 mb-md-0">
+            <img src="{% static 'avatar.jpg' %}" alt="User Avatar" class="rounded-circle border border-2 border-primary" width="120" height="120">
+        </div>
+        <div>
+            <h3 class="fw-bold mb-1">{{ user.get_full_name|default:user.username }}</h3>
+            <p class="mb-1"><strong>Email:</strong> {{ user.email }}</p>
+            <p class="mb-0"><strong>Joined:</strong> {{ user.date_joined|date:"F j, Y" }}</p>
+            <div class="mt-3">
+                <a href="{% url 'edit_profile' %}" class="btn btn-primary btn-sm me-2 shadow-sm">Edit Profile</a>
+                <a href="{% url 'change_password' %}" class="btn btn-warning btn-sm shadow-sm">Change Password</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bookings Section -->
+<h4 class="fw-bold mb-3">My Bookings</h4>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover align-middle shadow-sm rounded-3 overflow-hidden">
+        <thead class="table-dark text-white">
+            <tr>
+                <th>Service</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Created Date</th>
+                <th>Technician</th>
+                <th>Review</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for b in bookings %}
+            <tr>
+                <td>{{ b.service.name }}</td>
+                <td>${{ b.service.price|floatformat:2 }}</td>
+                <td>
+                    {% if b.status == "Pending" %}
+                        <span class="badge bg-warning text-dark">{{ b.status }}</span>
+                    {% elif b.status == "Assigned" %}
+                        <span class="badge bg-info text-dark">{{ b.status }}</span>
+                    {% else %}
+                        <span class="badge bg-success">{{ b.status }}</span>
+                    {% endif %}
+                </td>
+                <td>{{ b.created_at|date:"d M, Y" }}</td>
+                <td>
+                    {% if b.technician %}
+                        {{ b.technician.name }}
+                    {% else %}
+                        <span class="text-muted">-</span>
+                    {% endif %}
+                </td>
+                <!-- Review -->
+                <td>
+                    {% if b.status == "Done" %}
+                        {% if b.review %}
+                            <span class="text-success fw-bold">{{ b.review }}</span>
+                        {% else %}
+                            <a href="{% url 'add_review' b.id %}" class="btn btn-sm btn-info shadow-sm">Write Review</a>
+                        {% endif %}
+                    {% else %}
+                        <span class="text-muted">-</span>
+                    {% endif %}
+                </td>
+                <!-- Actions -->
+                <td>
+                    {% if not b.technician %}
+                        <a href="{% url 'booking_edit' b.id %}" class="btn btn-sm btn-warning mb-1 shadow-sm">Edit</a>
+                        <form method="POST" action="{% url 'booking_cancel' b.id %}" style="display:inline-block;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-danger mb-1 shadow-sm">Cancel</button>
+                        </form>
+                    {% else %}
+                        <span class="text-muted">Locked</span>
+                    {% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="7" class="text-center text-muted">No bookings found.</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+</div>
+
+<style>
+    body {
+        background: #f8f9fa;
+    }
+
+    table tbody tr:hover {
+        background-color: #e9f2ff;
+        transition: 0.2s;
+    }
+
+    .card {
+        border-radius: 1rem;
+    }
+
+    .btn-sm:hover {
+        opacity: 0.9;
+        transition: 0.2s;
+    }
+
+    @media (max-width: 576px) {
+        .card-body.d-flex {
+            flex-direction: column !important;
+            align-items: center !important;
+            text-align: center;
+        }
+
+        .card-body .me-md-4 {
+            margin-right: 0 !important;
+        }
+    }
+</style>
+
+{% endblock %}

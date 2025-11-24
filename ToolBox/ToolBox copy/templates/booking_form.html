@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container mt-5" style="max-width: 650px;">  
+    <div class="card shadow-lg p-4 border-0 rounded-4">  
+        <h3 class="text-center mb-4 fw-bold">Book <span class="text-primary">{{ service.name }}</span></h3>  
+
+    <form method="POST" class="needs-validation" novalidate>  
+        {% csrf_token %}  
+
+        <div class="mb-3">  
+            <label for="id_address" class="form-label fw-semibold">Address</label>  
+            <textarea name="address" id="id_address" class="form-control form-control-lg" rows="3" required>{{ form.address.value }}</textarea>  
+        </div>  
+
+        <div class="row g-3 mb-3">  
+            <div class="col-md-6">  
+                <label for="id_preferred_date" class="form-label fw-semibold">Preferred Date</label>  
+                <input type="date" name="preferred_date" id="id_preferred_date" class="form-control form-control-lg" value="{{ form.preferred_date.value }}" required>  
+            </div>  
+            <div class="col-md-6">  
+                <label for="id_preferred_time" class="form-label fw-semibold">Preferred Time</label>  
+                <input type="time" name="preferred_time" id="id_preferred_time" class="form-control form-control-lg" value="{{ form.preferred_time.value }}" required>  
+            </div>  
+        </div>  
+
+        <div class="mb-3">  
+            <label for="id_notes" class="form-label fw-semibold">Notes (Optional)</label>  
+            <textarea name="notes" id="id_notes" class="form-control form-control-lg" rows="3">{{ form.notes.value }}</textarea>  
+        </div>  
+
+        <button type="submit" class="btn btn-success btn-lg w-100 rounded-3 shadow-sm">Confirm Booking</button>  
+    </form>  
+</div>  
+
+</div>  
+
+<script>  
+// Bootstrap form validation  
+(() => {  
+  'use strict'  
+  const forms = document.querySelectorAll('.needs-validation')  
+  Array.from(forms).forEach(form => {  
+    form.addEventListener('submit', event => {  
+      if (!form.checkValidity()) {  
+        event.preventDefault()  
+        event.stopPropagation()  
+      }  
+      form.classList.add('was-validated')  
+    }, false)  
+  })  
+})()  
+</script>  
+
+{% endblock %}
